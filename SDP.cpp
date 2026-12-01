@@ -247,10 +247,10 @@ class Block
         void hurtblock(int power, int bulletcount, float bx[], float by[], int *Score);
         void blockbounce();
         int cannon_die(float cy, float cx, int bulletcount);
-        float blkx[1000], blky[1000];
-        int blknumber, blksize[1000], blkhealth[1000], count, blockstrength;
+        float blkx[10000], blky[10000];
+        int blknumber, blksize[10000], blkhealth[10000], count, blockstrength;
     private:
-        float blkspeedx[1000], xspeed, blkaccel, blkspeedy[1000];
+        float blkspeedx[10000], xspeed, blkaccel, blkspeedy[1000];
         int LorR, idx;
 };
 
@@ -266,11 +266,6 @@ Block::Block()
 
 void Block::makeblock()
 {
-    if(blknumber >= 999)
-    {
-        return;
-    }
-
     blknumber+=1;
     blky[blknumber] = Random.RandInt() % 10;
 
