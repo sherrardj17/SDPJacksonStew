@@ -713,31 +713,29 @@ void shop(GameStats *Stats, bullet *b1)
         if(LCD.Touch(&x,&y))
         {
             //buy +1 damage
-            if (x>=20 && x<=170 && y>=80 && y<=105)
+            if (x>=20 && x<=200 && y>=80 && y<=105)
             {
                 if (Stats->Coins >= 10)
                 {
                     Stats->Coins -= 10;
                     b1->power += 1;
-                    LCD.SetFontColor(WHITE);
-                    LCD.WriteAt("Coins: ", 20, 40);
-                    LCD.WriteAt(Stats->Coins, 100, 40);
+                    
+                    shop(Stats, b1);//redraw shop to update coins and power
 
-                    LCD.Update();
+                   return;
                 }
             }
 
             //buy fireball
-            if (x>=20 && x<=170 && y>=130 && y<=155)
+            if (x>=20 && x<=200 && y>=130 && y<=155)
             {
                 if (Stats->Coins >= 5)
                 {
                     Stats->Coins -= 5;
                     Stats->Fireballs += 1;
-                    LCD.SetFontColor(WHITE);
-                    LCD.WriteAt("Coins: ", 20, 40);
-                    LCD.WriteAt(Stats->Coins, 100, 40);
-                    LCD.Update();
+                    
+                     shop(Stats, b1);
+                      return;
                 }
             }
 
