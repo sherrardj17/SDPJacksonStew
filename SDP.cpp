@@ -67,6 +67,7 @@ int gameovermenu()
         }
     }
 }
+
 void startgame()
 {
     Backgroundimg.Draw(0,0);
