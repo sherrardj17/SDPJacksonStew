@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <FEHUtility.h>
 #include <FEHRandom.h>
+#include <math.h>
 
 FEHImage Backgroundimg;
 FEHImage Cannonimg;
@@ -27,16 +28,13 @@ void startscreen()
 
 void startgame()
 {
-    Backgroundimg.Open("Background.png");
     Backgroundimg.Draw(0,0);
 
-    Cannonimg.Open("Cannon.png");
     Cannonimg.Draw(0,160);
 
-    Bulletimg.Open("Bullet.png");
-    SmallBlock.Open("SmallBlock.png");
-    MedBlock.Open("MedBlock.png");
-    BigBlock.Open("BigBlock.png");
+    LCD.SetFontColor(GRAY);
+    LCD.DrawRectangle(259, 5, 56, 20);
+    LCD.WriteAt("Home", 263, 5);
 };
 
 class Cannon
@@ -53,7 +51,7 @@ Cannon::Cannon()
 {
     cx = 0.0;
     cy = 160;
-    Cannon_speed = 3.0;
+    Cannon_speed = 6.0;
 }
 
 void Cannon::movecannon()
@@ -78,6 +76,9 @@ void Cannon::movecannon()
         }
 
         Backgroundimg.Draw(0,0);
+        LCD.SetFontColor(GRAY);
+        LCD.DrawRectangle(259, 5, 56, 20);
+        LCD.WriteAt("Home", 263, 5);
 
         Cannonimg.Draw(cx,cy);
 }
@@ -89,7 +90,7 @@ class bullet
         void shootbullet(float , float );
         void movebullet();
         float bx[1000], by[1000], power;
-        int count, bulletnum;
+        int count, bulletnum, bulletfirecount;
     private:
         float Bullet_speed, number;
 };
@@ -98,9 +99,10 @@ bullet::bullet()
 {
     bulletnum = -1;
     count=0;
-    Bullet_speed=2.0;
+    Bullet_speed=4.0;
     power=1.0;
     number=1.0;
+    bulletfirecount = 1;
 };
 
 void bullet::shootbullet(float Cannon_y, float Cannon_x)
@@ -116,8 +118,11 @@ void bullet::movebullet()
 {
     for(int i=0; i<count; i++)
     {
-        by[bulletnum-i] -= Bullet_speed;
-        Bulletimg.Draw(bx[bulletnum-i], by[bulletnum-i]);
+        if (by[bulletnum-i] > 0)
+        {
+            by[bulletnum-i] -= Bullet_speed;
+            Bulletimg.Draw(bx[bulletnum-i], by[bulletnum-i]);
+        }
     }
 }
 
@@ -127,11 +132,11 @@ class Block
         Block();
         void moveblock();
         void makeblock();
-        void hurtblock(int power, int bulletcount, float bx[], float by[]);
+        void hurtblock(int power, int bulletcount, float bx[], float by[], int *Score);
         void blockbounce();
-        int cannon_die(float cy, float cx);
+        int cannon_die(float cy, float cx, int bulletcount);
         float blkx[1000], blky[1000];
-        int blknumber, blksize[1000], blkhealth[1000], count;
+        int blknumber, blksize[1000], blkhealth[1000], count, blockstrength;
     private:
         float blkspeedx[1000], xspeed, blkaccel, blkspeedy[1000];
         int LorR, idx;
@@ -141,9 +146,10 @@ Block::Block()
 {
     blknumber=-1;
     count = 0;
-    xspeed=.5;
-    blkaccel = .05;
+    xspeed=1.0;
+    blkaccel = .1;
     idx = 0;
+    blockstrength = 1;
 };
 
 void Block::makeblock()
@@ -169,7 +175,7 @@ void Block::makeblock()
         }
 
         SmallBlock.Draw(blkx[blknumber], blky[blknumber]);
-        blkhealth[blknumber] = 2;
+        blkhealth[blknumber] = 2 * blockstrength;
     }
 
     if (blksize[blknumber] == 1)
@@ -186,7 +192,7 @@ void Block::makeblock()
         }
 
         MedBlock.Draw(blkx[blknumber], blky[blknumber]);
-        blkhealth[blknumber] = 4;
+        blkhealth[blknumber] = 4 * blockstrength;
     }
 
     if (blksize[blknumber] == 2)
@@ -203,7 +209,7 @@ void Block::makeblock()
         }
 
         BigBlock.Draw(blkx[blknumber], blky[blknumber]);
-        blkhealth[blknumber] = 8;
+        blkhealth[blknumber] = 8 * blockstrength;
     }
 
     blkspeedy[blknumber]=0;
@@ -225,22 +231,28 @@ void Block::moveblock()
             if (blksize[idx] == 0)
             {
                 SmallBlock.Draw(blkx[idx], blky[idx]);
+                LCD.SetFontColor(BLACK);
+                LCD.WriteAt(blkhealth[idx], blkx[idx]+7, blky[idx]+5);
             }
 
             else if (blksize[idx] == 1)
             {
                 MedBlock.Draw(blkx[idx], blky[idx]);
+                LCD.SetFontColor(BLACK);
+                LCD.WriteAt(blkhealth[idx], blkx[idx]+20, blky[idx]+8);
             }
 
             else if (blksize[idx] == 2)
             {
                 BigBlock.Draw(blkx[idx], blky[idx]);
+                LCD.SetFontColor(BLACK);
+                LCD.WriteAt(blkhealth[idx], blkx[idx]+22, blky[idx]+20);
             }
         }
     }
 }
 
-void Block::hurtblock(int power, int bulletcount, float bx[], float by[])
+void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *Score)
 {
     for (int i=0; i<count; i++)
     {
@@ -256,6 +268,7 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[])
                     {
                         blkhealth[idx] -= power;
                         by[j] = -50;
+                        (*Score) += 1;
                     }
                 }
                 
@@ -265,6 +278,7 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[])
                     {
                         blkhealth[idx] -= power;
                         by[j] = -50;
+                        (*Score) += 1;
                     }
                 }
                 
@@ -274,6 +288,7 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[])
                     {
                         blkhealth[idx] -= power;
                         by[j] = -50;
+                        (*Score) += 1;
                     }
                 }              
             }
@@ -320,78 +335,228 @@ void Block::blockbounce()
     }
 }
 
-/*int Block::cannon_die(float cy, float cx, int bulletcount)
+int Block::cannon_die(float cy, float cx, int bulletcount)
 {
     for (int i = 0; i<count; i++)
     {
         idx = blknumber-i;
         if (blkhealth[idx]>0)
         {
-            for(int j=0; j<bulletcount; j++)
+            if (blksize[idx] == 0)
             {
-                if (blkx[idx]<=)
-
+                if (blkx[idx]<=cx+25 && blkx[idx]+30>=cx+25 && blky[idx]<=cy && blky[idx]+30>=cy)
+                {
+                    return 1;
+                }
+            }
+            if (blksize[idx] == 1)
+            {
+                if (blkx[idx]<=cx+25 && blkx[idx]+50>=cx+25 && blky[idx]<=cy && blky[idx]+43>=cy)
+                {
+                    return 1;
+                }
+            }
+            if (blksize[idx] == 2)
+            {
+                if (blkx[idx]<=cx+25 && blkx[idx]+58>=cx+25 && blky[idx]<=cy && blky[idx]+58>=cy)
+                {
+                    return 1;
+                }
             }
         }
     }
 
-    return 0
-}*/
+    return 0;
+}
+
+class GameStats
+{
+    public:
+        GameStats();
+        void ingamestats();
+        int Level, Score, Coins;
+    private:
+};
+
+GameStats::GameStats()
+{
+    Level = 1;
+    Score = 0;
+    Coins = 0;
+}
+
+void GameStats::ingamestats()
+{
+    LCD.SetFontColor(SCARLET);
+    LCD.WriteAt("Level: ", 0, 0);
+    LCD.WriteAt(Level, 84, 0);
+    LCD.WriteAt("Score: ", 0, 15);
+    LCD.WriteAt(Score, 84, 15);
+}
+
+int gohomemidgame()
+{
+    float x, y;
+    if(LCD.Touch(&x,&y))
+    {
+        if (x>=259 && x<=315 && y>=5 & y<=25)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+void showstats()
+{
+    LCD.SetBackgroundColor(BLACK);
+    LCD.Clear();
+    LCD.SetFontColor(SCARLET);
+    LCD.WriteAt("Stats", 140, 0);
+}
+
+void showinstructions()
+{
+    LCD.SetBackgroundColor(BLACK);
+    LCD.Clear();
+    LCD.SetFontColor(SCARLET);
+    LCD.WriteAt("Instructions", 120, 0);
+}
+
+void showcredits()
+{
+    LCD.SetBackgroundColor(BLACK);
+    LCD.Clear();
+    LCD.SetFontColor(SCARLET);
+    LCD.WriteAt("Credits", 140, 0);
+}
 
 int main()
 {
     Cannon MyCannon;
     bullet b1;
     Block blk;
-    float fire_rate=2.5;
-    float n = fire_rate;
-    float x,y;
-    float spawn_timer = 0.0, spawn_rate = 2.0;
+    GameStats Stats;
+    Backgroundimg.Open("Background.png");
+    Bulletimg.Open("Bullet.png");
+    SmallBlock.Open("SmallBlock.png");
+    MedBlock.Open("MedBlock.png");
+    BigBlock.Open("BigBlock.png");
+    Cannonimg.Open("Cannon.png");
+    float fire_rate=1, n = fire_rate, x, y, spawn_timer = 0.0, spawn_rate = 2.0;
+    int home = 0, bulletcountcounter = 0, lastscore = 0;
     
-    startscreen();
+    
+        startscreen();
 
-    while(1)
-    {
-        if(LCD.Touch(&x,&y))
+        while(1)
         {
-            if (x>=110 && x<=210 && y>=110 & y<=130)
+            if(LCD.Touch(&x,&y))
             {
-                startgame();
-
-                while(1)
+                if (x>=110 && x<=210 && y>=110 & y<=130)
                 {
-                    MyCannon.movecannon();
+                    startgame();
 
-                    b1.movebullet();
-
-                    if (n >= fire_rate)
+                    while(1)
                     {
-                        b1.shootbullet(MyCannon.cy, MyCannon.cx);
-                        n=0;
+                        MyCannon.movecannon();
+
+                        b1.movebullet();
+
+                        if (n >= fire_rate)
+                        {
+                            b1.shootbullet(MyCannon.cy, MyCannon.cx);
+                            n=0;
+                        }
+
+                        if (spawn_timer >= spawn_rate)
+                        {
+                            blk.makeblock();
+                            spawn_timer = 0;
+                        }
+
+                        blk.moveblock();
+
+                        blk.hurtblock(b1.power, b1.count, b1.bx, b1.by, &Stats.Score);
+
+                        blk.blockbounce();
+
+                        int die = blk.cannon_die(MyCannon.cy, MyCannon.cx, b1.count);
+
+                        if (die == 1)
+                        {
+                            break;
+                        }
+
+                        Stats.ingamestats();
+
+                        home = gohomemidgame();
+
+                        if (Stats.Score-lastscore >= 25 * pow(1.5, Stats.Level - 1))
+                        {
+                            Stats.Level += 1;
+                            lastscore = Stats.Score;
+                            
+                            int Rand = Random.RandInt()%2;
+                            
+                            if (Rand == 0)
+                            {
+                                b1.power += 1;
+                            }
+
+                            else if (Rand == 1)
+                            {
+                                fire_rate *= .75;
+                            }
+
+                            
+                            spawn_rate *= 0.75;
+
+                            blk.blockstrength += 1;
+
+                            if (bulletcountcounter >= 5)
+                            {
+                                b1.bulletfirecount += 1;
+                            }
+                        
+                            bulletcountcounter += 1;
+                        }
+
+                        n += .1;
+                        spawn_timer +=  .02;
+
+                        if (home == 1)
+                        {
+                            startscreen();
+                            break;
+                        }
+                        
+                    
+                        Sleep(.001);
                     }
-
-                    if (spawn_timer >= spawn_rate)
-                    {
-                        blk.makeblock();
-                        spawn_timer = 0;
-                    }
-
-                    blk.moveblock();
-
-                    blk.hurtblock(b1.power, b1.count, b1.bx, b1.by);
-
-                    blk.blockbounce();
-
-                    //int die = blk.cannon_die(MyCannon.cy, MyCannon.cx);
-
-                    n += .1;
-                    spawn_timer +=  .01;
-
-                    Sleep(.001);
                 }
+                
+                else if (x>=110 && x<=210 && y>=140 & y<=160)
+                {
+                    showstats();
+                }
+
+                else if (x>=110 && x<=210 && y>=170 & y<=190)
+                {
+                    showinstructions();
+                }
+
+                else if (x>=110 && x<=210 && y>=200 & y<=220)
+                {
+                    showcredits();
+                }
+
+                break;
+
             }
         }
-    }
+    
 
     while (1) 
     {
