@@ -1,6 +1,6 @@
+#include <windows.h>
 #include <FEHLCD.h>
 #include <FEHImages.h>
-#include <windows.h>
 #include <FEHUtility.h>
 #include <FEHRandom.h>
 #include <math.h>
@@ -74,7 +74,7 @@ void startgame()
 
     Cannonimg.Draw(0,160);
 
-    LCD.SetFontColor(BLACK);
+    LCD.SetFontColor(GRAY);
     LCD.DrawRectangle(259, 5, 56, 20);
     LCD.WriteAt("Home", 263, 5);
 
@@ -121,7 +121,7 @@ void Cannon::movecannon()
         }
 
         Backgroundimg.Draw(0,0);
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GRAY);
         LCD.DrawRectangle(259, 5, 56, 20);
         LCD.WriteAt("Home", 263, 5);
 
@@ -247,10 +247,10 @@ class Block
         void hurtblock(int power, int bulletcount, float bx[], float by[], int *Score);
         void blockbounce();
         int cannon_die(float cy, float cx, int bulletcount);
-        float blkx[10000], blky[10000];
-        int blknumber, blksize[10000], blkhealth[10000], count, blockstrength;
+        float blkx[1000], blky[1000];
+        int blknumber, blksize[1000], blkhealth[1000], count, blockstrength;
     private:
-        float blkspeedx[10000], xspeed, blkaccel, blkspeedy[1000];
+        float blkspeedx[1000], xspeed, blkaccel, blkspeedy[1000];
         int LorR, idx;
 };
 
@@ -506,6 +506,7 @@ class GameStats
     public:
         GameStats();
         void ingamestats();
+        void showstats();
         int Level, Score, Coins;
         int HighScore, MaxCoins;
         int Fireballs;
@@ -538,7 +539,7 @@ int gohomemidgame()
     float x, y;
     if(LCD.Touch(&x,&y))
     {
-        if (x>=259 && x<=315 && y>=5 && y<=25)
+        if (x>=259 && x<=315 && y>=5 & y<=25)
         {
             return 1;
         }
@@ -547,7 +548,7 @@ int gohomemidgame()
     return 0;
 }
 
-void showstats( GameStats Stats)
+void GameStats::showstats()
 {
      float x, y;
     LCD.SetBackgroundColor(BLACK);
@@ -557,10 +558,10 @@ void showstats( GameStats Stats)
 
     LCD.SetFontColor(WHITE);
     LCD.WriteAt("High score: ", 20, 50); 
-    LCD.WriteAt(Stats.HighScore, 180, 50);
+    LCD.WriteAt(HighScore, 180, 50);
 
     LCD.WriteAt("Max coins: ", 20, 80);
-    LCD.WriteAt(Stats.MaxCoins, 180, 80);
+    LCD.WriteAt(MaxCoins, 180, 80);
 
       //back button
     LCD.DrawRectangle(10, 200, 60, 25);
@@ -792,7 +793,7 @@ int main()
                 {
                     startgame();
 
-                    while(1)
+                    while(1) // 60 FPS
                     {
                         MyCannon.movecannon();
 
@@ -931,15 +932,12 @@ int main()
                             startscreen();
                             break;
                         }
-                        
-                        LCD.Update();
-                        Sleep(10);
                     }
                 }
                 
                 else if (x>=110 && x<=210 && y>=140 && y<=160)
                 {
-                    showstats(Stats);
+                    Stats.showstats();
                     startscreen();
                 }
 
