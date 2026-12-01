@@ -24,8 +24,49 @@ void startscreen()
 
     PlayButtonsimg.Open("PlayButtons.png");
     PlayButtonsimg.Draw(90,110);
+
+    LCD.DrawRectangle(10, 200, 60, 25);
+    LCD.WriteAt("Quit", 20, 205);
 }
 
+int gameovermenu()
+{
+    float x, y;
+
+    LCD.SetFontColor(RED);
+    LCD.DrawRectangle(70, 70, 180, 100);
+
+    LCD.WriteAt("Game Over", 110, 85);
+
+
+    LCD.DrawRectangle(45, 120, 100, 25);
+    LCD.WriteAt("Play Again", 55, 125);
+
+    LCD.DrawRectangle(175, 120, 70, 25);
+    LCD.WriteAt("Menu", 190, 125);
+
+    LCD.Update();
+
+    while(1)
+    {
+        if(LCD.Touch(&x,&y))
+        {
+            //play
+            if (x>=45 && x<=145 && y>=120 && y<=145)
+            {
+                 while(LCD.Touch(&x,&y));
+                return 1;
+            }
+
+            //main menu
+            if (x>=175 && x<=245 && y>=120 && y<=145)
+            {
+                while(LCD.Touch(&x,&y));
+                return 0;
+            }
+        }
+    }
+}
 void startgame()
 {
     Backgroundimg.Draw(0,0);
@@ -107,6 +148,10 @@ bullet::bullet()
 
 void bullet::shootbullet(float Cannon_y, float Cannon_x)
 {
+        if (bulletnum >= 999)
+        {
+            return;
+        }
     bulletnum+=1;
     bx[bulletnum] = Cannon_x+21;
     by[bulletnum] = Cannon_y-5;
@@ -125,6 +170,70 @@ void bullet::movebullet()
         }
     }
 }
+
+class Coin
+{
+    public:
+        Coin();
+        void makecoin(float x, float y);
+        void movecoin();
+        void collect(float cannonx, float cannony, int *coins);
+        
+        float coinx[1000];
+        float coiny[1000];
+        int active[1000];
+        int count;
+};
+
+Coin::Coin()
+{
+    count = 0;
+}
+
+void Coin::makecoin(float x, float y)
+{
+    coinx[count] = x;
+    coiny[count] = y;
+    active[count] = 1;
+    count ++;
+}
+
+void Coin::movecoin()
+{
+    LCD.SetFontColor(YELLOW);
+    for (int i = 0; i<count; i++)
+    {
+        if (active[i])
+        {
+            if (coiny[i] < 195) //falls
+            {
+                coiny[i] += 3;
+            }
+            else //stops falling when it hits the ground
+            {
+                coiny[i] = 195;
+            }
+
+            LCD.FillCircle(coinx[i], coiny[i], 5);
+        }
+    }
+}
+
+void Coin::collect(float cannonx, float cannony, int *coins)
+{
+    for (int i = 0; i<count; i++)
+    {
+        if (active[i])
+        {
+            if (abs(coinx[i] - cannonx) < 30 && abs(coiny[i] - cannony) < 40)
+            {
+                active[i] = 0;
+                (*coins) ++;
+            }
+        }
+    }
+}
+Coin MyCoins;
 
 class Block
 {
@@ -154,6 +263,11 @@ Block::Block()
 
 void Block::makeblock()
 {
+    if(blknumber >= 999)
+    {
+        return;
+    }
+
     blknumber+=1;
     blky[blknumber] = Random.RandInt() % 10;
 
@@ -267,6 +381,13 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *S
                     if (bx[j]>=blkx[idx] && bx[j]<=blkx[idx]+30 && by[j]>=blky[idx] && by[j]<=blky[idx]+30)
                     {
                         blkhealth[idx] -= power;
+
+                        if(blkhealth[idx] <= 0)
+                            {
+                                MyCoins.makecoin(blkx[idx], blky[idx]);
+                                blkhealth[idx] = 0;
+                            }
+                            
                         by[j] = -50;
                         (*Score) += 1;
                     }
@@ -277,6 +398,12 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *S
                     if (bx[j]>=blkx[idx] && bx[j]<=blkx[idx]+50 && by[j]>=blky[idx] && by[j]<=blky[idx]+50)
                     {
                         blkhealth[idx] -= power;
+                        if(blkhealth[idx] <= 0)
+                            {
+                                MyCoins.makecoin(blkx[idx], blky[idx]);
+                                blkhealth[idx] = 0;
+                            }
+
                         by[j] = -50;
                         (*Score) += 1;
                     }
@@ -287,6 +414,13 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *S
                     if (bx[j]>=blkx[idx] && bx[j]<=blkx[idx]+75 && by[j]>=blky[idx] && by[j]<=blky[idx]+75)
                     {
                         blkhealth[idx] -= power;
+
+                        if(blkhealth[idx] <= 0)
+                            {
+                                MyCoins.makecoin(blkx[idx], blky[idx]);
+                                blkhealth[idx] = 0;
+                            }
+
                         by[j] = -50;
                         (*Score) += 1;
                     }
@@ -392,6 +526,8 @@ void GameStats::ingamestats()
     LCD.WriteAt(Level, 84, 0);
     LCD.WriteAt("Score: ", 0, 15);
     LCD.WriteAt(Score, 84, 15);
+    LCD.WriteAt("Coins: ", 0, 30);
+    LCD.WriteAt(Coins, 84, 30);
 }
 
 int gohomemidgame()
@@ -399,7 +535,7 @@ int gohomemidgame()
     float x, y;
     if(LCD.Touch(&x,&y))
     {
-        if (x>=259 && x<=315 && y>=5 & y<=25)
+        if (x>=259 && x<=315 && y>=5 && y<=25)
         {
             return 1;
         }
@@ -410,18 +546,81 @@ int gohomemidgame()
 
 void showstats()
 {
+     float x, y;
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
     LCD.SetFontColor(SCARLET);
-    LCD.WriteAt("Stats", 140, 0);
+    LCD.WriteAt("Stats", 140, 0); //title
+
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("High score: ", 40, 50); //title
+
+      //back button
+    LCD.DrawRectangle(10, 200, 60, 25);
+    LCD.WriteAt("Back", 20, 205);
+
+    LCD.Update();
+
+    while(LCD.Touch(&x,&y));
+
+    //using back button
+    while(1)
+    {
+       
+        if(LCD.Touch(&x,&y))
+        {
+             
+            if (x>=10 && x<=70 && y>=200 && y<=225)
+            {
+                
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+        }
+    }
+
 }
 
 void showinstructions()
 {
+    float x, y;
+
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
     LCD.SetFontColor(SCARLET);
-    LCD.WriteAt("Instructions", 120, 0);
+    LCD.WriteAt("Instructions", 110, 0);//title
+
+    //instructions
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Left Arrow = move left", 20, 50); 
+    LCD.WriteAt("Right Arrow = move right", 20, 65);
+    LCD.WriteAt("Shoot balls to score!", 20, 80);
+    LCD.WriteAt("Avoid getting hit!", 20, 95);
+    LCD.WriteAt("Score points to level up!", 20, 110);
+       
+
+    //back button
+    LCD.DrawRectangle(10, 200, 60, 25);
+    LCD.WriteAt("Back", 20, 205);
+
+    LCD.Update();
+
+    while(LCD.Touch(&x,&y));
+
+    while(1)
+    {
+        
+        if(LCD.Touch(&x,&y))
+        {
+            if (x>=10 && x<=70 && y>=200 && y<=225)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+                
+            }
+        }
+    }
+
 }
 
 void showcredits()
@@ -430,7 +629,39 @@ void showcredits()
     LCD.Clear();
     LCD.SetFontColor(SCARLET);
     LCD.WriteAt("Credits", 140, 0);
+
+
+
+    //credits
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Created by:", 110, 50); 
+    LCD.WriteAt("Stew Christophel", 20, 65);
+    LCD.WriteAt("Jackson Sherrard", 20, 80);
+    
+    //back button
+    LCD.DrawRectangle(10, 200, 60, 25);
+    LCD.WriteAt("Back", 20, 205);
+
+    LCD.Update();
+
+    float x, y;
+
+    while(1)
+    {
+       
+     
+
+        if(LCD.Touch(&x,&y))
+        {
+            if (x>=10 && x<=70 && y>=200 && y<=225)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+        }
+    }
 }
+
 
 int main()
 {
@@ -446,6 +677,7 @@ int main()
     Cannonimg.Open("Cannon.png");
     float fire_rate=1, n = fire_rate, x, y, spawn_timer = 0.0, spawn_rate = 2.0;
     int home = 0, bulletcountcounter = 0, lastscore = 0;
+    int levelUpFrames = 0;
     
     
         startscreen();
@@ -454,7 +686,7 @@ int main()
         {
             if(LCD.Touch(&x,&y))
             {
-                if (x>=110 && x<=210 && y>=110 & y<=130)
+                if (x>=110 && x<=210 && y>=110 && y<=130)
                 {
                     startgame();
 
@@ -480,24 +712,62 @@ int main()
 
                         blk.hurtblock(b1.power, b1.count, b1.bx, b1.by, &Stats.Score);
 
+                        MyCoins.movecoin();
+
                         blk.blockbounce();
 
                         int die = blk.cannon_die(MyCannon.cy, MyCannon.cx, b1.count);
 
                         if (die == 1)
                         {
-                            break;
+                            int option = gameovermenu();
+                            if (option == 1)
+                            {
+                                //recreate bullets, blocks, and cannon
+                                MyCannon = Cannon();
+                                b1 = bullet();
+                                blk = Block();
+                                MyCoins = Coin();
+                                //reset stats
+
+                                startgame();
+                                Stats.Score = 0;
+                                Stats.Level = 1;
+                                Stats.Coins = 0;
+                                lastscore = 0;
+                                b1.power = 1.0;
+                                fire_rate = 1.0;
+                                spawn_rate = 2.0;
+                                blk.blockstrength = 1;
+                                bulletcountcounter = 0;
+                                b1.bulletfirecount = 1;
+                            }
+                            else 
+                            {
+                                startscreen();
+                                break;
+                            }
                         }
 
                         Stats.ingamestats();
 
+                        MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
+
                         home = gohomemidgame();
+                        
+                        
 
                         if (Stats.Score-lastscore >= 25 * pow(1.5, Stats.Level - 1))
                         {
                             Stats.Level += 1;
                             lastscore = Stats.Score;
+                            LCD.SetFontColor(SCARLET);
+                            LCD.WriteAt("Level Up!", 120, 100);
                             
+                            levelUpFrames = 100;
+
+                           
+
                             int Rand = Random.RandInt()%2;
                             
                             if (Rand == 0)
@@ -514,14 +784,21 @@ int main()
                             spawn_rate *= 0.75;
 
                             blk.blockstrength += 1;
+                        
+                            bulletcountcounter += 1;
 
-                            if (bulletcountcounter >= 5)
+                            if (bulletcountcounter == 5)
                             {
                                 b1.bulletfirecount += 1;
                             }
-                        
-                            bulletcountcounter += 1;
                         }
+                        
+                        if(levelUpFrames > 0)
+                            {
+                                LCD.SetFontColor(SCARLET);
+                                LCD.WriteAt("LEVEL UP!", 110, 100);
+                                levelUpFrames--;
+                            }
 
                         n += .1;
                         spawn_timer +=  .02;
@@ -532,27 +809,33 @@ int main()
                             break;
                         }
                         
-                    
-                        Sleep(.001);
+                        LCD.Update();
+                        Sleep(10);
                     }
                 }
                 
-                else if (x>=110 && x<=210 && y>=140 & y<=160)
+                else if (x>=110 && x<=210 && y>=140 && y<=160)
                 {
                     showstats();
+                    startscreen();
                 }
 
-                else if (x>=110 && x<=210 && y>=170 & y<=190)
+                else if (x>=110 && x<=210 && y>=170 && y<=190)
                 {
                     showinstructions();
+                    startscreen();
                 }
 
-                else if (x>=110 && x<=210 && y>=200 & y<=220)
+                else if (x>=110 && x<=210 && y>=200 && y<=220)
                 {
                     showcredits();
+                    startscreen();
                 }
 
-                break;
+                else if (x >= 10 && x <= 70 && y >= 200 && y <= 225)
+                {
+                    return 0;
+                }
 
             }
         }
@@ -565,4 +848,3 @@ int main()
     }
     return 0;
 }
-
