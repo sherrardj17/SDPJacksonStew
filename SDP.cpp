@@ -137,7 +137,7 @@ class bullet
         bullet();
         void shootbullet(float , float );
         void movebullet();
-        float bx[1000], by[1000], power;
+        float bx[10000], by[10000], power;
         int count, bulletnum, bulletfirecount;
     private:
         float Bullet_speed, number;
@@ -155,10 +155,6 @@ bullet::bullet()
 
 void bullet::shootbullet(float Cannon_y, float Cannon_x)
 {
-        if (bulletnum >= 999)
-        {
-            return;
-        }
     bulletnum+=1;
     bx[bulletnum] = Cannon_x+21;
     by[bulletnum] = Cannon_y-5;
