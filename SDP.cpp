@@ -509,7 +509,8 @@ class GameStats
         GameStats();
         void ingamestats();
         int Level, Score, Coins;
-    private:
+        int HighScore, MaxCoins;
+    
 };
 
 GameStats::GameStats()
@@ -517,6 +518,9 @@ GameStats::GameStats()
     Level = 1;
     Score = 0;
     Coins = 0;
+
+    HighScore = 0;
+    MaxCoins = 0;
 }
 
 void GameStats::ingamestats()
@@ -544,7 +548,7 @@ int gohomemidgame()
     return 0;
 }
 
-void showstats()
+void showstats( GameStats Stats)
 {
      float x, y;
     LCD.SetBackgroundColor(BLACK);
@@ -553,7 +557,11 @@ void showstats()
     LCD.WriteAt("Stats", 140, 0); //title
 
     LCD.SetFontColor(WHITE);
-    LCD.WriteAt("High score: ", 40, 50); //title
+    LCD.WriteAt("High score: ", 20, 50); 
+    LCD.WriteAt(Stats.HighScore, 180, 50);
+
+    LCD.WriteAt("Max coins: ", 20, 80);
+    LCD.WriteAt(Stats.MaxCoins, 180, 80);
 
       //back button
     LCD.DrawRectangle(10, 200, 60, 25);
@@ -751,6 +759,17 @@ int main()
 
                         Stats.ingamestats();
 
+                        //checks for max score
+                        if (Stats.Score > Stats.HighScore)
+                        {
+                            Stats.HighScore = Stats.Score;
+                        }
+                        //checks for max coins
+                        if (Stats.Coins > Stats.MaxCoins)
+                        {      
+                            Stats.MaxCoins = Stats.Coins;
+                        }
+                        
                         MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
 
                         home = gohomemidgame();
@@ -816,7 +835,7 @@ int main()
                 
                 else if (x>=110 && x<=210 && y>=140 && y<=160)
                 {
-                    showstats();
+                    showstats(Stats);
                     startscreen();
                 }
 
