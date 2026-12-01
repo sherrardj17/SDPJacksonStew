@@ -34,16 +34,16 @@ int gameovermenu()
     float x, y;
 
     LCD.SetFontColor(RED);
-    LCD.DrawRectangle(70, 70, 180, 100);
+    LCD.DrawRectangle(20, 70, 270, 120);
 
     LCD.WriteAt("Game Over", 110, 85);
 
 
-    LCD.DrawRectangle(45, 120, 100, 25);
-    LCD.WriteAt("Play Again", 55, 125);
+    LCD.DrawRectangle(35, 140, 130, 30);
+    LCD.WriteAt("Play Again", 43, 148);
 
-    LCD.DrawRectangle(175, 120, 70, 25);
-    LCD.WriteAt("Menu", 190, 125);
+    LCD.DrawRectangle(185, 140, 90, 30);
+    LCD.WriteAt("Menu", 205, 148);
 
     LCD.Update();
 
@@ -52,14 +52,14 @@ int gameovermenu()
         if(LCD.Touch(&x,&y))
         {
             //play
-            if (x>=45 && x<=145 && y>=120 && y<=145)
+            if (x>=35 && x<=165 && y>=140 && y<=170)
             {
                  while(LCD.Touch(&x,&y));
                 return 1;
             }
 
             //main menu
-            if (x>=175 && x<=245 && y>=120 && y<=145)
+            if (x>=185 && x<=275 && y>=140 && y<=170)
             {
                 while(LCD.Touch(&x,&y));
                 return 0;
@@ -73,9 +73,12 @@ void startgame()
 
     Cannonimg.Draw(0,160);
 
-    LCD.SetFontColor(GRAY);
+    LCD.SetFontColor(BLACK);
     LCD.DrawRectangle(259, 5, 56, 20);
     LCD.WriteAt("Home", 263, 5);
+
+    LCD.DrawRectangle(259, 30, 56, 20);
+    LCD.WriteAt("Shop", 263, 32);
 };
 
 class Cannon
@@ -117,9 +120,12 @@ void Cannon::movecannon()
         }
 
         Backgroundimg.Draw(0,0);
-        LCD.SetFontColor(GRAY);
+        LCD.SetFontColor(BLACK);
         LCD.DrawRectangle(259, 5, 56, 20);
         LCD.WriteAt("Home", 263, 5);
+
+        LCD.DrawRectangle(259, 30, 56, 20);
+        LCD.WriteAt("Shop", 263, 32);
 
         Cannonimg.Draw(cx,cy);
 }
@@ -510,6 +516,7 @@ class GameStats
         void ingamestats();
         int Level, Score, Coins;
         int HighScore, MaxCoins;
+        int Fireballs;
     
 };
 
@@ -518,7 +525,7 @@ GameStats::GameStats()
     Level = 1;
     Score = 0;
     Coins = 0;
-
+    Fireballs = 0;
     HighScore = 0;
     MaxCoins = 0;
 }
@@ -600,11 +607,16 @@ void showinstructions()
 
     //instructions
     LCD.SetFontColor(WHITE);
-    LCD.WriteAt("Left Arrow = move left", 20, 50); 
-    LCD.WriteAt("Right Arrow = move right", 20, 65);
-    LCD.WriteAt("Shoot balls to score!", 20, 80);
-    LCD.WriteAt("Avoid getting hit!", 20, 95);
-    LCD.WriteAt("Score points to level up!", 20, 110);
+    LCD.WriteAt("Left Arrow to move Left", 20, 50);
+    LCD.WriteAt("Right Arrow to move Right", 20, 67);
+    LCD.WriteAt("Shoot blocks for score", 20, 84);
+    LCD.WriteAt("Avoid getting hit", 20, 101);
+    LCD.WriteAt("Level up gets harder", 20, 118);
+    LCD.WriteAt("May increase damage", 20, 135);
+    LCD.WriteAt("Break blocks for coins", 20, 152);
+
+
+
        
 
     //back button
@@ -643,8 +655,8 @@ void showcredits()
     //credits
     LCD.SetFontColor(WHITE);
     LCD.WriteAt("Created by:", 110, 50); 
-    LCD.WriteAt("Stew Christophel", 20, 65);
-    LCD.WriteAt("Jackson Sherrard", 20, 80);
+    LCD.WriteAt("Stew Christophel", 20, 75);
+    LCD.WriteAt("Jackson Sherrard", 20, 95);
     
     //back button
     LCD.DrawRectangle(10, 200, 60, 25);
@@ -668,6 +680,98 @@ void showcredits()
             }
         }
     }
+}
+
+void shop(GameStats *Stats, bullet *b1)
+{
+    float x, y;
+
+    LCD.SetBackgroundColor(BLACK);
+    LCD.Clear();
+    LCD.SetFontColor(SCARLET);
+    LCD.WriteAt("Shop", 130, 10);
+
+    LCD.WriteAt("Coins: ", 20, 40);
+    LCD.WriteAt(Stats->Coins, 100, 40);
+
+    //shop items
+    LCD.SetFontColor(WHITE);
+     LCD.DrawRectangle(20,80,180,25);
+    LCD.WriteAt("+1 Damage (10)",30,85);
+    LCD.DrawRectangle(20,130,150,25);
+    LCD.WriteAt("Fireball (5)",30,135);
+
+    //back button
+    LCD.DrawRectangle(10, 200, 60, 25);
+    LCD.WriteAt("Back", 20, 205);
+
+    LCD.Update();
+
+
+    while(1)
+    {
+        if(LCD.Touch(&x,&y))
+        {
+            //buy +1 damage
+            if (x>=20 && x<=170 && y>=80 && y<=105)
+            {
+                if (Stats->Coins >= 10)
+                {
+                    Stats->Coins -= 10;
+                    b1->power += 1;
+                    LCD.SetFontColor(WHITE);
+                    LCD.WriteAt("Coins: ", 20, 40);
+                    LCD.WriteAt(Stats->Coins, 100, 40);
+
+                    LCD.Update();
+                }
+            }
+
+            //buy fireball
+            if (x>=20 && x<=170 && y>=130 && y<=155)
+            {
+                if (Stats->Coins >= 5)
+                {
+                    Stats->Coins -= 5;
+                    Stats->Fireballs += 1;
+                    LCD.SetFontColor(WHITE);
+                    LCD.WriteAt("Coins: ", 20, 40);
+                    LCD.WriteAt(Stats->Coins, 100, 40);
+                    LCD.Update();
+                }
+            }
+
+            //back button
+            if (x>=10 && x<=70 && y>=200 && y<=225)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+        }
+        if(LCD.Touch(&x,&y))//back button
+        {
+            if (x>=10 && x<=70 && y>=200 && y<=225)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+        }
+    }
+}
+
+int openshop(){
+    
+    float x, y;
+    
+    
+        if(LCD.Touch(&x,&y))
+        {
+            if (x>=259 && x<=315 && y>=30 && y<=50)
+            {
+                return 1;
+            }
+        }
+    return 0;
 }
 
 
@@ -769,10 +873,20 @@ int main()
                         {      
                             Stats.MaxCoins = Stats.Coins;
                         }
-                        
+
                         MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
 
                         home = gohomemidgame();
+
+
+                        if(openshop())
+                        {
+                                shop(&Stats, &b1);
+
+                                startgame();
+
+                                while(LCD.Touch(&x,&y));
+                        }
                         
                         
 
