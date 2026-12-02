@@ -19,20 +19,13 @@ FEHImage Shopimg;
 
 void startscreen()
 {
-    Backgroundimg.Open("Background.png"); //generate background image
     Backgroundimg.Draw(0,0);
 
-    Logoimg.Open("Logo.png"); //generate logo image
     Logoimg.Draw(95,0);
 
-    PlayButtonsimg.Open("PlayButtons.png"); //generate 4 main options image
     PlayButtonsimg.Draw(90,110);
 
-    Quitimg.Open("Quit.png"); //generate quit buttonimage
     Quitimg.Draw(10,210);
-    
-
-   
 }
 
 int gameovermenu()
@@ -81,10 +74,7 @@ void startgame()
 
     Homeimg.Draw(260,5); //generate home image
     
-
-   Shopimg.Draw(260,30); //generate shop image
-    
-        
+    Shopimg.Draw(260,30); //generate shop image
 };
 
 class Cannon
@@ -136,7 +126,7 @@ class bullet
         bullet();
         void shootbullet(float , float );
         void movebullet();
-        float bx[1000], by[1000], power;
+        float bx[10000], by[10000], power;
         int count, bulletnum, bulletfirecount;
     private:
         float Bullet_speed, number;
@@ -250,10 +240,10 @@ class Block
         void hurtblock(int power, int bulletcount, float bx[], float by[], int *Score);
         void blockbounce();
         int cannon_die(float cy, float cx, int bulletcount);
-        float blkx[1000], blky[1000];
-        int blknumber, blksize[1000], blkhealth[1000], count, blockstrength;
+        float blkx[10000], blky[10000];
+        int blknumber, blksize[10000], blkhealth[10000], count, blockstrength;
     private:
-        float blkspeedx[1000], xspeed, blkaccel, blkspeedy[1000];
+        float blkspeedx[10000], xspeed, blkaccel, blkspeedy[10000];
         int LorR, idx;
 };
 
@@ -787,7 +777,9 @@ int main()
     MedBlock.Open("MedBlock.png");
     BigBlock.Open("BigBlock.png");
     Cannonimg.Open("Cannon.png");
-    
+    Quitimg.Open("Quit.png"); 
+    PlayButtonsimg.Open("PlayButtons.png");
+    Logoimg.Open("Logo.png");
     
     float fire_rate=1, n = fire_rate, x, y, spawn_timer = 0.0, spawn_rate = 2.0;
     int home = 0, bulletcountcounter = 0, lastscore = 0;
