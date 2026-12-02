@@ -58,10 +58,15 @@ int gameovermenu()
             }
 
             //main menu
-            if (x>=185 && x<=275 && y>=140 && y<=170)
+            else if (x>=185 && x<=275 && y>=140 && y<=170)
             {
                 while(LCD.Touch(&x,&y));
                 return 0;
+            }
+
+            else if (x>=259 && x<=315 && y>=30 && y<=50)
+            {
+                return 2;
             }
         }
     }
@@ -672,7 +677,7 @@ void showcredits()
     }
 }
 
-void shop(GameStats *Stats, bullet *b1)
+void shop(GameStats *Stats, bullet *b1, float *fire_rate)
 {
     float x, y;
 
@@ -689,7 +694,7 @@ void shop(GameStats *Stats, bullet *b1)
      LCD.DrawRectangle(20,80,180,25);
     LCD.WriteAt("+1 Damage (10)",30,85);
     LCD.DrawRectangle(20,130,150,25);
-    LCD.WriteAt("Fireball (5)",30,135);
+    LCD.WriteAt("+1 Fire Rate (10)",30,135);
 
     //back button
     LCD.DrawRectangle(10, 200, 60, 25);
@@ -710,7 +715,7 @@ void shop(GameStats *Stats, bullet *b1)
                     Stats->Coins -= 10;
                     b1->power += 1;
                     
-                    shop(Stats, b1);//redraw shop to update coins and power
+                    shop(Stats, b1, fire_rate);//redraw shop to update coins and power
 
                    return;
                 }
@@ -719,12 +724,12 @@ void shop(GameStats *Stats, bullet *b1)
             //buy fireball
             if (x>=20 && x<=200 && y>=130 && y<=155)
             {
-                if (Stats->Coins >= 5)
+                if (Stats->Coins >= 10)
                 {
-                    Stats->Coins -= 5;
-                    Stats->Fireballs += 1;
+                    Stats->Coins -= 10;
+                    *fire_rate += 1;
                     
-                     shop(Stats, b1);
+                     shop(Stats, b1, fire_rate);
                       return;
                 }
             }
@@ -830,9 +835,22 @@ int main()
 
                         if (die == 1)
                         {
+                            //checks for max score
+                            if (Stats.Score > Stats.HighScore)
+                            {
+                                Stats.HighScore = Stats.Score;
+                            }
+                            //checks for max coins
+                            if (Stats.Coins > Stats.MaxCoins)
+                            {      
+                                Stats.MaxCoins = Stats.Coins;
+                            }
+
                             int option = gameovermenu();
                             if (option == 1)
                             {
+                                
+                                
                                 //recreate bullets, blocks, and cannon
                                 MyCannon = Cannon();
                                 b1 = bullet();
@@ -842,35 +860,26 @@ int main()
 
                                 startgame();
                                 Stats.Score = 0;
-                                Stats.Level = 1;
-                                Stats.Coins = 0;
                                 lastscore = 0;
-                                b1.power = 1.0;
-                                fire_rate = 1.0;
-                                spawn_rate = 2.0;
-                                blk.blockstrength = 1;
                                 bulletcountcounter = 0;
                                 b1.bulletfirecount = 1;
                             }
-                            else 
+                            else if (option == 0)
                             {
                                 startscreen();
                                 break;
                             }
+                            else if (option == 2)
+                            {
+                                shop(&Stats, &b1, &fire_rate);
+
+                                startgame();
+
+                                while(LCD.Touch(&x,&y));
+                            }
                         }
 
-                        Stats.ingamestats();
-
-                        //checks for max score
-                        if (Stats.Score > Stats.HighScore)
-                        {
-                            Stats.HighScore = Stats.Score;
-                        }
-                        //checks for max coins
-                        if (Stats.Coins > Stats.MaxCoins)
-                        {      
-                            Stats.MaxCoins = Stats.Coins;
-                        }
+                        Stats.ingamestats();                        
 
                         MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
 
@@ -879,7 +888,7 @@ int main()
 
                         if(openshop())
                         {
-                                shop(&Stats, &b1);
+                                shop(&Stats, &b1, &fire_rate);
 
                                 startgame();
 
@@ -896,22 +905,7 @@ int main()
                             LCD.WriteAt("Level Up!", 120, 100);
                             
                             levelUpFrames = 100;
-
-                           
-
-                            int Rand = Random.RandInt()%2;
-                            
-                            if (Rand == 0)
-                            {
-                                b1.power += 1;
-                            }
-
-                            else if (Rand == 1)
-                            {
-                                fire_rate *= .75;
-                            }
-
-                            
+                                                        
                             spawn_rate *= 0.75;
 
                             blk.blockstrength += 1;
@@ -940,8 +934,8 @@ int main()
                             break;
                         }
                         
-                        LCD.Update();
-                        Sleep(10);
+                        
+                        
                     }
                 }
                 
