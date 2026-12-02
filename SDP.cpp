@@ -1,6 +1,6 @@
-#include <windows.h>
 #include <FEHLCD.h>
 #include <FEHImages.h>
+#include <windows.h>
 #include <FEHUtility.h>
 #include <FEHRandom.h>
 #include <math.h>
@@ -25,9 +25,8 @@ void startscreen()
     PlayButtonsimg.Open("PlayButtons.png");
     PlayButtonsimg.Draw(90,110);
 
-    LCD.SetFontColor(GRAY);
     LCD.DrawRectangle(10, 200, 60, 25);
-    LCD.WriteAt("Quit", 10, 190);
+    LCD.WriteAt("Quit", 20, 205);
 }
 
 int gameovermenu()
@@ -68,14 +67,13 @@ int gameovermenu()
         }
     }
 }
-
 void startgame()
 {
     Backgroundimg.Draw(0,0);
 
     Cannonimg.Draw(0,160);
 
-    LCD.SetFontColor(GRAY);
+    LCD.SetFontColor(BLACK);
     LCD.DrawRectangle(259, 5, 56, 20);
     LCD.WriteAt("Home", 263, 5);
 
@@ -122,7 +120,7 @@ void Cannon::movecannon()
         }
 
         Backgroundimg.Draw(0,0);
-        LCD.SetFontColor(GRAY);
+        LCD.SetFontColor(BLACK);
         LCD.DrawRectangle(259, 5, 56, 20);
         LCD.WriteAt("Home", 263, 5);
 
@@ -138,7 +136,7 @@ class bullet
         bullet();
         void shootbullet(float , float );
         void movebullet();
-        float bx[10000], by[10000], power;
+        float bx[1000], by[1000], power;
         int count, bulletnum, bulletfirecount;
     private:
         float Bullet_speed, number;
@@ -156,6 +154,10 @@ bullet::bullet()
 
 void bullet::shootbullet(float Cannon_y, float Cannon_x)
 {
+        if (bulletnum >= 10000)
+        {
+            return;
+        }
     bulletnum+=1;
     bx[bulletnum] = Cannon_x+21;
     by[bulletnum] = Cannon_y-5;
@@ -267,6 +269,11 @@ Block::Block()
 
 void Block::makeblock()
 {
+    if(blknumber >= 999)
+    {
+        return;
+    }
+
     blknumber+=1;
     blky[blknumber] = Random.RandInt() % 10;
 
@@ -507,7 +514,6 @@ class GameStats
     public:
         GameStats();
         void ingamestats();
-        void showstats();
         int Level, Score, Coins;
         int HighScore, MaxCoins;
         int Fireballs;
@@ -540,7 +546,7 @@ int gohomemidgame()
     float x, y;
     if(LCD.Touch(&x,&y))
     {
-        if (x>=259 && x<=315 && y>=5 & y<=25)
+        if (x>=259 && x<=315 && y>=5 && y<=25)
         {
             return 1;
         }
@@ -549,7 +555,7 @@ int gohomemidgame()
     return 0;
 }
 
-void GameStats::showstats()
+void showstats( GameStats Stats)
 {
      float x, y;
     LCD.SetBackgroundColor(BLACK);
@@ -559,10 +565,10 @@ void GameStats::showstats()
 
     LCD.SetFontColor(WHITE);
     LCD.WriteAt("High score: ", 20, 50); 
-    LCD.WriteAt(HighScore, 180, 50);
+    LCD.WriteAt(Stats.HighScore, 180, 50);
 
     LCD.WriteAt("Max coins: ", 20, 80);
-    LCD.WriteAt(MaxCoins, 180, 80);
+    LCD.WriteAt(Stats.MaxCoins, 180, 80);
 
       //back button
     LCD.DrawRectangle(10, 200, 60, 25);
@@ -767,7 +773,6 @@ int openshop(){
 }
 
 
-
 int main()
 {
     Cannon MyCannon;
@@ -795,7 +800,7 @@ int main()
                 {
                     startgame();
 
-                    while(1) // 60 FPS
+                    while(1)
                     {
                         MyCannon.movecannon();
 
@@ -934,17 +939,16 @@ int main()
                             startscreen();
                             break;
                         }
+                        
+                        LCD.Update();
+                        Sleep(10);
                     }
                 }
                 
                 else if (x>=110 && x<=210 && y>=140 && y<=160)
                 {
-                    Stats.showstats();
+                    showstats(Stats);
                     startscreen();
-                }
-
-                else if (x>=110 && x<=210 && y>=170 && y<=190)
-                {
                     showinstructions();
                     startscreen();
                 }
