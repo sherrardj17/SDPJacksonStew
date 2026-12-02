@@ -10,23 +10,29 @@ FEHImage Cannonimg;
 FEHImage Bulletimg;
 FEHImage Logoimg;
 FEHImage PlayButtonsimg;
+FEHImage Quitimg;
 FEHImage SmallBlock;
 FEHImage MedBlock;
 FEHImage BigBlock;
+FEHImage Homeimg;
+FEHImage Shopimg;
 
 void startscreen()
 {
-    Backgroundimg.Open("Background.png");
+    Backgroundimg.Open("Background.png"); //generate background image
     Backgroundimg.Draw(0,0);
 
-    Logoimg.Open("Logo.png");
+    Logoimg.Open("Logo.png"); //generate logo image
     Logoimg.Draw(95,0);
 
-    PlayButtonsimg.Open("PlayButtons.png");
+    PlayButtonsimg.Open("PlayButtons.png"); //generate 4 main options image
     PlayButtonsimg.Draw(90,110);
 
-    LCD.DrawRectangle(10, 200, 60, 25);
-    LCD.WriteAt("Quit", 20, 205);
+    Quitimg.Open("Quit.png"); //generate quit buttonimage
+    Quitimg.Draw(10,210);
+    
+
+   
 }
 
 int gameovermenu()
@@ -73,12 +79,12 @@ void startgame()
 
     Cannonimg.Draw(0,160);
 
-    LCD.SetFontColor(BLACK);
-    LCD.DrawRectangle(259, 5, 56, 20);
-    LCD.WriteAt("Home", 263, 5);
+    Homeimg.Draw(260,5); //generate home image
+    
 
-    LCD.DrawRectangle(259, 30, 56, 20);
-    LCD.WriteAt("Shop", 263, 32);
+   Shopimg.Draw(260,30); //generate shop image
+    
+        
 };
 
 class Cannon
@@ -119,13 +125,7 @@ void Cannon::movecannon()
             cx=275;
         }
 
-        Backgroundimg.Draw(0,0);
-        LCD.SetFontColor(BLACK);
-        LCD.DrawRectangle(259, 5, 56, 20);
-        LCD.WriteAt("Home", 263, 5);
-
-        LCD.DrawRectangle(259, 30, 56, 20);
-        LCD.WriteAt("Shop", 263, 32);
+        
 
         Cannonimg.Draw(cx,cy);
 }
@@ -781,17 +781,21 @@ int main()
     GameStats Stats;
     Backgroundimg.Open("Background.png");
     Bulletimg.Open("Bullet.png");
+    Homeimg.Open("Home.png");
+    Shopimg.Open("Shop.png");
     SmallBlock.Open("SmallBlock.png");
     MedBlock.Open("MedBlock.png");
     BigBlock.Open("BigBlock.png");
     Cannonimg.Open("Cannon.png");
+    
+    
     float fire_rate=1, n = fire_rate, x, y, spawn_timer = 0.0, spawn_rate = 2.0;
     int home = 0, bulletcountcounter = 0, lastscore = 0;
     int levelUpFrames = 0;
     
     
         startscreen();
-
+        
         while(1)
         {
             if(LCD.Touch(&x,&y))
@@ -802,6 +806,10 @@ int main()
 
                     while(1)
                     {
+                        Backgroundimg.Draw(0,0);
+                        Homeimg.Draw(260,5);
+                        Shopimg.Draw(260,30);
+
                         MyCannon.movecannon();
 
                         b1.movebullet();
@@ -959,7 +967,7 @@ int main()
                     startscreen();
                 }
 
-                else if (x >= 10 && x <= 70 && y >= 200 && y <= 225)
+                else if (x >= 10 && x <= 72 && y >= 210 && y <= 236) //quit button
                 {
                     return 0;
                 }
