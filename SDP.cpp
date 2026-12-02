@@ -25,8 +25,9 @@ void startscreen()
     PlayButtonsimg.Open("PlayButtons.png");
     PlayButtonsimg.Draw(90,110);
 
+    LCD.SetFontColor(GRAY);
     LCD.DrawRectangle(10, 200, 60, 25);
-    LCD.WriteAt("Quit", 20, 205);
+    LCD.WriteAt("Quit", 10, 190);
 }
 
 int gameovermenu()
@@ -764,6 +765,7 @@ int openshop(){
         }
     return 0;
 }
+
 
 
 int main()
