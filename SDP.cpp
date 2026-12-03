@@ -276,7 +276,22 @@ void Block::makeblock()
     blknumber+=1;
     blky[blknumber] = Random.RandInt() % 10;
 
-    blksize[blknumber] = Random.RandInt() % 3;
+    blksize[blknumber] = Random.RandInt() % 5;
+
+    if (blksize[blknumber] == 0 || blksize[blknumber] == 1)
+    {
+        blksize[blknumber] = 0;
+    }
+
+    else if (blksize[blknumber] == 2 || blksize[blknumber] == 3)
+    {
+        blksize[blknumber] = 1;
+    }
+
+    else if (blksize[blknumber] == 4)
+    {
+        blksize[blknumber] = 2;
+    }
 
     LorR = Random.RandInt() %2;
 
@@ -411,6 +426,23 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *S
 
                         by[j] = -50;
                         (*Score) += 1;
+                        if (blkhealth[idx] <= 0)
+                        {
+                            blknumber += 2;
+                            blksize[blknumber] = 0;
+                            blksize[blknumber-1] = 0;
+                            blkhealth[blknumber] = 2 * blockstrength;
+                            blkhealth[blknumber-1] = 2 * blockstrength;
+                            blky[blknumber] = blky[idx];
+                            blky[blknumber-1] = blky[idx];
+                            blkx[blknumber] = blkx[idx];
+                            blkx[blknumber-1] = blkx[idx]+30;
+                            blkspeedx[blknumber] = -xspeed;
+                            blkspeedx[blknumber-1] = xspeed;
+                            blkspeedy[blknumber] = 0;
+                            blkspeedy[blknumber-1] = 0;
+                            count += 2;
+                        }
                     }
                 }
                 
@@ -428,6 +460,24 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *S
 
                         by[j] = -50;
                         (*Score) += 1;
+
+                        if (blkhealth[idx] <= 0)
+                        {
+                            blknumber += 2;
+                            blksize[blknumber] = 1;
+                            blksize[blknumber-1] = 1;
+                            blkhealth[blknumber] = 4 * blockstrength;
+                            blkhealth[blknumber-1] = 4 * blockstrength;
+                            blky[blknumber] = blky[idx];
+                            blky[blknumber-1] = blky[idx];
+                            blkx[blknumber] = blkx[idx];
+                            blkx[blknumber-1] = blkx[idx]+30;
+                            blkspeedx[blknumber] = -xspeed;
+                            blkspeedx[blknumber-1] = xspeed;
+                            blkspeedy[blknumber] = 0;
+                            blkspeedy[blknumber-1] = 0;
+                            count += 2;
+                        }
                     }
                 }              
             }
@@ -461,7 +511,12 @@ void Block::blockbounce()
                 height = 58;
             }
 
-            if (blky[idx] + height >= groundlocation && blkspeedy[idx]>0)
+            if (blky[idx] + height >= groundlocation && blkspeedy[idx]>0 && blkspeedy[idx] < 5)
+            {
+                blkspeedy[idx] = -5.5;
+            }
+
+            else if (blky[idx] + height >= groundlocation && blkspeedy[idx]> 5)
             {
                 blkspeedy[idx] = -blkspeedy[idx];
             }
@@ -730,7 +785,7 @@ void shop(GameStats *Stats, bullet *b1, float *fire_rate)
                 if (Stats->Coins >= 10)
                 {
                     Stats->Coins -= 10;
-                    *fire_rate /= 2;
+                    *fire_rate /= 1.5;
                     
                      shop(Stats, b1, fire_rate);
                       return;
