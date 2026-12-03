@@ -860,6 +860,8 @@ int main()
                                 Stats.MaxCoins = Stats.Coins;
                             }
 
+                            Stats.ingamestats();
+
                             int option = gameovermenu();
                             if (option == 1)
                             {
@@ -898,7 +900,7 @@ int main()
                             }
                         }
 
-                        Stats.ingamestats();                        
+                                                
 
                         MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
 
