@@ -34,6 +34,10 @@ int gameovermenu()
 
     LCD.SetFontColor(RED);
     LCD.DrawRectangle(20, 70, 270, 120);
+    LCD.SetFontColor(BLACK);
+    LCD.FillRectangle(21, 71, 268, 118);
+
+    LCD.SetFontColor(RED);
 
     LCD.WriteAt("Game Over", 110, 85);
 
