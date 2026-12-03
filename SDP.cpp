@@ -592,7 +592,6 @@ void showstats( GameStats Stats)
             }
         }
     }
-
 }
 
 void showinstructions()
@@ -695,14 +694,14 @@ void shop(GameStats *Stats, bullet *b1, float *fire_rate)
 
     //shop items
     LCD.SetFontColor(WHITE);
-     LCD.DrawRectangle(20,80,180,25);
-    LCD.WriteAt("+1 Damage (10)",30,85);
-    LCD.DrawRectangle(20,130,150,25);
-    LCD.WriteAt("+1 Fire Rate (10)",30,135);
+    LCD.DrawRectangle(20,80,174,24);
+    LCD.WriteAt("+1 Damage (10)",22,82);
+    LCD.DrawRectangle(20,130,208,24);
+    LCD.WriteAt("+1 Fire Rate (10)",22,132);
 
     //back button
-    LCD.DrawRectangle(10, 200, 60, 25);
-    LCD.WriteAt("Back", 20, 205);
+    LCD.DrawRectangle(10, 200, 54, 24);
+    LCD.WriteAt("Back", 12, 202);
 
     LCD.Update();
 
@@ -731,7 +730,7 @@ void shop(GameStats *Stats, bullet *b1, float *fire_rate)
                 if (Stats->Coins >= 10)
                 {
                     Stats->Coins -= 10;
-                    *fire_rate += 1;
+                    *fire_rate /= 2;
                     
                      shop(Stats, b1, fire_rate);
                       return;
@@ -864,14 +863,19 @@ int main()
                             int option = gameovermenu();
                             if (option == 1)
                             {
+                                int lastblkstrength = blk.blockstrength;
+                                int lastpower = b1.power;
                                 
                                 
                                 //recreate bullets, blocks, and cannon
                                 MyCannon = Cannon();
                                 b1 = bullet();
-                                blk = Block();
                                 MyCoins = Coin();
+                                blk = Block();
                                 //reset stats
+
+                                blk.blockstrength = lastblkstrength;
+                                b1.power = lastpower;
 
                                 startgame();
                                 Stats.Score = 0;
