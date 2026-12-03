@@ -811,6 +811,17 @@ int main()
                         Homeimg.Draw(260,5);
                         Shopimg.Draw(260,30);
 
+                        if(levelUpFrames > 0)
+                        {
+                            if (levelUpFrames%2 == 0)
+                            {
+                                LCD.SetFontColor(SCARLET);
+                                LCD.WriteAt("LEVEL UP!", 110, 100);
+                            }
+                            levelUpFrames--;
+                        }
+
+
                         MyCannon.movecannon();
 
                         b1.movebullet();
@@ -921,14 +932,8 @@ int main()
                                 b1.bulletfirecount += 1;
                             }
                         }
-                        
-                        if(levelUpFrames > 0)
-                            {
-                                LCD.SetFontColor(SCARLET);
-                                LCD.WriteAt("LEVEL UP!", 110, 100);
-                                levelUpFrames--;
-                            }
 
+                        
                         n += .1;
                         spawn_timer +=  .02;
 
