@@ -943,6 +943,10 @@ int main()
                 {
                     showstats(Stats);
                     startscreen();
+                }
+
+                else if (x>=110 && x<=210 && y>=170 && y<=190)
+                {
                     showinstructions();
                     startscreen();
                 }
