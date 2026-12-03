@@ -845,6 +845,8 @@ int main()
 
                         blk.blockbounce();
 
+                        Stats.ingamestats();
+
                         int die = blk.cannon_die(MyCannon.cy, MyCannon.cx, b1.count);
 
                         if (die == 1)
@@ -859,8 +861,6 @@ int main()
                             {      
                                 Stats.MaxCoins = Stats.Coins;
                             }
-
-                            Stats.ingamestats();
 
                             int option = gameovermenu();
                             if (option == 1)
