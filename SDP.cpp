@@ -665,8 +665,8 @@ void showinstructions()
     LCD.WriteAt("Shoot blocks for score", 20, 84);
     LCD.WriteAt("Avoid getting hit", 20, 101);
     LCD.WriteAt("Level up gets harder", 20, 118);
-    LCD.WriteAt("May increase damage", 20, 135);
-    LCD.WriteAt("Break blocks for coins", 20, 152);
+    LCD.WriteAt("Break blocks for coins", 20, 135);
+    LCD.WriteAt("For power-ups in shop", 20, 152);
 
 
 
