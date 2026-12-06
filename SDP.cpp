@@ -1118,15 +1118,14 @@ int main()
                     Click.play();
                     Sleep(200);
                     home_music.pause();
-                    game_music.setVolume(0.25);
+                    game_music.setVolume(0.05);
                     game_music.restart();
                     game_music.play();
                     Sleep(100);
-                    game_music.setVolume(0.5);
+                    game_music.setVolume(0.1);
                     Sleep(100);
-                    game_music.setVolume(0.75);
-                    Sleep(100);
-                    game_music.setVolume(1.0);
+                    game_music.setVolume(0.15);
+                  
 
                     startgame();
 
