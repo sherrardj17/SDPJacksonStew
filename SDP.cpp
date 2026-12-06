@@ -819,35 +819,81 @@ void showinstructions()
 
 void showcredits()
 {
-    LCD.SetBackgroundColor(BLACK);
-    LCD.Clear();
-    LCD.SetFontColor(SCARLET);
-    LCD.WriteAt("Credits", 140, 0);
-
-
-
-    //credits
-    LCD.SetFontColor(WHITE);
-    LCD.WriteAt("Created by:", 110, 50); 
-    LCD.WriteAt("Stew Christophel", 20, 75);
-    LCD.WriteAt("Jackson Sherrard", 20, 95);
-    
-    //back button
-    LCD.DrawRectangle(10, 200, 60, 25);
-    LCD.WriteAt("Back", 20, 205);
-
-    LCD.Update();
-
     float x, y;
+    int page = 1;
 
     while(1)
     {
-       
-     
+        LCD.Clear();
 
-        if(LCD.Touch(&x,&y))
+        if(page == 1)
         {
-            if (x>=10 && x<=70 && y>=200 && y<=225)
+            LCD.SetFontColor(SCARLET);
+            LCD.WriteAt("Credits",130,10);
+
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("Developers:",15,50);
+            LCD.WriteAt("Stewart Christophel",25,75);
+            LCD.WriteAt("Jackson Sherrard",25,95);
+
+            LCD.WriteAt("Graphics:",15,135);
+            LCD.WriteAt("Created with Canva",25,160);
+
+            LCD.DrawRectangle(10,200,60,25);
+            LCD.WriteAt("Back",18,205);
+
+            LCD.DrawRectangle(240,200,60,25);
+            LCD.WriteAt("Next",248,205);
+        }
+        else
+        {
+            LCD.SetFontColor(SCARLET);
+            LCD.WriteAt("Assets",135,10);
+
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("Action! - 3xBlast",25,60);
+            LCD.WriteAt("The Fallen",25,85);
+            LCD.WriteAt("- Jonathan Shaw",40,105);
+            LCD.WriteAt("Arcade Detective",25,130);
+            LCD.WriteAt("- Eric Matyas",40,150);
+            LCD.WriteAt("Menu Click - NenadSimic",25,175);
+
+            LCD.DrawRectangle(10,200,60,25);
+            LCD.WriteAt("Prev",18,205);
+
+            LCD.DrawRectangle(250,200,60,25);
+            LCD.WriteAt("Done",258,205);
+        }
+
+        LCD.Update();
+
+        while(LCD.Touch(&x,&y));
+
+        while(!LCD.Touch(&x,&y));
+
+        if(page == 1)
+        {
+            if(x >= 10 && x <= 70 && y >= 200 && y <= 225)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+
+            if(x >= 240 && x <= 300 && y >= 200 && y <= 225)
+            {
+                page = 2;
+                while(LCD.Touch(&x,&y));
+            }
+        }
+        else
+        {
+            if(x >= 10 && x <= 70 && y >= 200 && y <= 225)
+            {
+                page = 1;
+                while(LCD.Touch(&x,&y));
+            }
+
+            if(x >= 250 && x <= 310 && y >= 200 && y <= 225)
             {
                 while(LCD.Touch(&x,&y));
                 return;
@@ -1332,7 +1378,7 @@ int main()
                     }
                 }
                 
-                else if (x>=110 && x<=210 && y>=140 && y<=175)
+                else if (x>=110 && x<=210 && y>=140 && y<=165)
                 {
                     Click.play();
                     Sleep(200);
@@ -1341,7 +1387,7 @@ int main()
                     startscreen();
                 }
 
-                else if (x>=110 && x<=210 && y>=170 && y<=205)
+                else if (x>=110 && x<=210 && y>=170 && y<=195)
                 {
                     Click.play();
                     Sleep(200);
@@ -1350,7 +1396,7 @@ int main()
                     startscreen();
                 }
 
-                else if (x>=110 && x<=210 && y>=200 && y<=235)
+                else if (x>=110 && x<=210 && y>=200 && y<=225)
                 {
                     Click.play();
                     Sleep(200);
@@ -1359,7 +1405,7 @@ int main()
                     startscreen();
                 }
 
-                else if (x >= 10 && x <= 72 && y >= 210 && y <= 220) //quit button
+                else if (x >= 10 && x <= 72 && y >= 210 && y <= 230) //quit button
                 {
                     Click.play();
                     Sleep(200);
