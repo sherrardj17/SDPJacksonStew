@@ -42,8 +42,8 @@ int gameovermenu()
 {
     float x, y;
     
-    LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
+    LCD.SetBackgroundColor(BLACK);
 
     //end screen background
     LCD.SetFontColor(RED);
@@ -711,7 +711,7 @@ GameStats::GameStats()
 {
     Level = 1;
     Score = 0;
-    Coins = 0;
+    Coins = 100;
     HighScore = 0;
     MaxCoins = 0;
     Highlevel = 1;
@@ -852,7 +852,7 @@ void showcredits()
             LCD.WriteAt("Jackson Sherrard",25,95);
 
             LCD.WriteAt("Graphics:",15,135);
-            LCD.WriteAt("Created with Canva",25,160);
+            LCD.WriteAt("Created with Gemini",25,160);
 
             LCD.DrawRectangle(10,200,60,25);
             LCD.WriteAt("Back",18,205);
