@@ -1,11 +1,13 @@
-#include <FEHLCD.h>
-#include <FEHImages.h>
-#include <windows.h>
-#include <FEHUtility.h>
-#include <FEHRandom.h>
-#include <math.h>
-#include <FEHSound.h>
+// The library files that we are using
+#include <FEHLCD.h>     // FEHLCD.h - for drawing to the screen
+#include <FEHImages.h>  // FEHImages.h - for the image files
+#include <windows.h>    // windows.h - for the keyboard input
+#include <FEHUtility.h> // FEHUtility.h - for the sleep function
+#include <FEHRandom.h>  // FEHRandom.h - for random number generation
+#include <math.h>       // math.h - for the abs function
+#include <FEHSound.h>   // FEHSound.h - for the sound files
 
+// These are the image file declarations for the game.
 FEHImage Backgroundimg;
 FEHImage Cannonimg;
 FEHImage Bulletimg;
@@ -18,31 +20,35 @@ FEHImage BigBlock;
 FEHImage Homeimg;
 FEHImage Shopimg;
 
+// These are the sound file declarations for the game.
 FEHSound home_music("home.wav");
 FEHSound game_music("Action.wav");
 FEHSound Dead_music("Dead.wav");
 FEHSound Click("Click.wav");
 
 
-
+//set min fire rate so game doesnt crash
 const float MIN_FIRE_RATE = 0.15;
 
+//function to draw the start screen
 void startscreen()
 {
-    Backgroundimg.Draw(0,0);
+    Backgroundimg.Draw(0,0);        //draw background image
 
-    Logoimg.Draw(95,0);
+    Logoimg.Draw(95,0);             //draw logo at top of screen
+    
+    PlayButtonsimg.Draw(90,110);    //draw play buttons
 
-    PlayButtonsimg.Draw(90,110);
-
-    Quitimg.Draw(10,210);
+    Quitimg.Draw(10,210);           //draw quit button
 }
 
+//function to draw the game over menu
 int gameovermenu()
 {
     float x, y;
     
-    LCD.Clear();
+    //draw black background
+    LCD.Clear();   
     LCD.SetBackgroundColor(BLACK);
 
     //end screen background
@@ -72,6 +78,7 @@ int gameovermenu()
 
     LCD.Update();
 
+    //wait for user input and go to screen based on what they pressed
     while(1)
     {
         if(LCD.Touch(&x,&y))
@@ -104,27 +111,31 @@ int gameovermenu()
         }
     }
 }
+
+//function to draw the game screen
 void startgame()
 {
-    Backgroundimg.Draw(0,0);
+    Backgroundimg.Draw(0,0);    //draw background image
 
-    Cannonimg.Draw(0,160);
+    Cannonimg.Draw(0,160);  //draw cannon 
 
     Homeimg.Draw(260,5); //generate home image
     
     Shopimg.Draw(260,30); //generate shop image
 };
 
+//class for the cannon
 class Cannon
 {
     public:
-        Cannon();
+        Cannon();   
         void movecannon();
         float cx, cy;
     private:
         float Cannon_speed;
 };
 
+//constructor for the cannon class
 Cannon::Cannon()
 {
     cx = 135.0;
@@ -132,32 +143,33 @@ Cannon::Cannon()
     Cannon_speed = 6.0;
 }
 
+//function to move the cannon based on user input
 void Cannon::movecannon()
 {
+    //tracks if user presses right or left arrows and moves the cannon accordingly
     if (GetAsyncKeyState(VK_RIGHT))
         {
             cx += Cannon_speed;
         }
-        else if (GetAsyncKeyState(VK_LEFT))
+    else if (GetAsyncKeyState(VK_LEFT))
         {
             cx -= Cannon_speed;
         }
         
-        if (cx<-1)
+    if (cx<-1)
         {
             cx=-1;
         }
 
-        else if (cx>275)
+    else if (cx>275)
         {
             cx=275;
-        }
-
-        
+        }        
 
         Cannonimg.Draw(cx,cy);
 }
 
+//class for the bullets
 class bullet
 {
     public:
@@ -170,6 +182,7 @@ class bullet
         float Bullet_speed, number;
 };
 
+//constructor for the bullet class
 bullet::bullet()
 {
     bulletnum = -1;
@@ -181,6 +194,8 @@ bullet::bullet()
     spreadlevel = 0;
 };
 
+//function to spawn bullets based on the cannon's position and the spread level
+//spread level determines how many bullets are spawned at a time
 void bullet::shootbullet(float Cannon_y, float Cannon_x)
 {
         if (bulletnum >= 9997)
@@ -274,6 +289,7 @@ void bullet::shootbullet(float Cannon_y, float Cannon_x)
     
 }
 
+//function to move each bullet up the screen and draw them
 void bullet::movebullet()
 {
     for(int i=0; i<count; i++)
@@ -286,6 +302,7 @@ void bullet::movebullet()
     }
 }
 
+//class for the coins
 class Coin
 {
     public:
@@ -300,11 +317,13 @@ class Coin
         int count;
 };
 
+//constructor for the coin class
 Coin::Coin()
 {
     count = 0;
 }
 
+//function to spawn a coin at a specific location (where the block was destroyed)
 void Coin::makecoin(float x, float y)
 {
     coinx[count] = x;
@@ -313,6 +332,7 @@ void Coin::makecoin(float x, float y)
     count ++;
 }
 
+//function to update the coins location and draw them
 void Coin::movecoin()
 {
     LCD.SetFontColor(YELLOW);
@@ -334,6 +354,7 @@ void Coin::movecoin()
     }
 }
 
+//function to check if the cannon is close enough to collect a coin and if so, adds to the player's coin count
 void Coin::collect(float cannonx, float cannony, int *coins)
 {
     for (int i = 0; i<count; i++) //checks if the cannon is close enough to collect the coin for every coin
@@ -351,6 +372,7 @@ void Coin::collect(float cannonx, float cannony, int *coins)
 }
 Coin MyCoins;
 
+//class for the blocks
 class Block
 {
     public:
@@ -367,6 +389,7 @@ class Block
         int LorR, idx;
 };
 
+//constructor for the block class
 Block::Block()
 {
     blknumber=-1;
@@ -377,6 +400,7 @@ Block::Block()
     blockstrength = 1;
 };
 
+//function to spawn a block at a random location at the top of the screen
 void Block::makeblock()
 {
     if(blknumber >= 999)
@@ -462,6 +486,7 @@ void Block::makeblock()
     count += 1;
 }
 
+//function to move the blocks down the screen and draw them
 void Block::moveblock()
 {
     for (int i = 0; i<count; i++)
@@ -502,6 +527,7 @@ void Block::moveblock()
     }
 }
 
+//function to check if a bullet has hit a block / reduces the block's health and spawns coins if the block is destroyed
 void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *Score)
 {
     for (int i=0; i<count; i++)
@@ -618,6 +644,7 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *S
     }
 }
 
+//function to check if the blocks have hit the ground or the sides of the screen and bounce in the opposite direction
 void Block::blockbounce()
 {
     int height, width, groundlocation = 202, rightedge = 320 , leftedge = 0;
@@ -662,6 +689,7 @@ void Block::blockbounce()
     }
 }
 
+//function to check if the cannon has been hit by a block and to return 1 if it has been hit and 0 if it has not
 int Block::cannon_die(float cy, float cx, int bulletcount)
 {
     for (int i = 0; i<count; i++)
@@ -696,6 +724,7 @@ int Block::cannon_die(float cy, float cx, int bulletcount)
     return 0;
 }
 
+//class for the game stats
 class GameStats
 {
     public:
@@ -707,16 +736,18 @@ class GameStats
     
 };
 
+//constructor for the game stats class
 GameStats::GameStats()
 {
     Level = 1;
     Score = 0;
-    Coins = 0;
+    Coins = 100;
     HighScore = 0;
     MaxCoins = 0;
     Highlevel = 1;
 }
 
+//function to draw the in-game stats on the screen
 void GameStats::ingamestats()
 {
     LCD.SetFontColor(SCARLET);
@@ -728,6 +759,7 @@ void GameStats::ingamestats()
     LCD.WriteAt(Coins, 84, 30);
 }
 
+//function to check if the user has pressed the home button and return 1 if they have and 0 if they have not
 int gohomemidgame()
 {
     float x, y;
@@ -742,6 +774,7 @@ int gohomemidgame()
     return 0;
 }
 
+//function to draw the stats screen if user presses stats in start screen
 void showstats( GameStats Stats)
 {
      float x, y;
@@ -785,6 +818,7 @@ void showstats( GameStats Stats)
     }
 }
 
+//function to draw the instructions screen if user presses instructions in start screen
 void showinstructions()
 {
     float x, y;
@@ -803,10 +837,6 @@ void showinstructions()
     LCD.WriteAt("Level up gets harder", 20, 118);
     LCD.WriteAt("Break blocks for coins", 20, 135);
     LCD.WriteAt("For power-ups in shop", 20, 152);
-
-
-
-       
 
     //back button
     LCD.DrawRectangle(10, 200, 60, 25);
@@ -832,6 +862,7 @@ void showinstructions()
 
 }
 
+//function to draw the credits screen if user presses credits in start screen
 void showcredits()
 {
     float x, y;
@@ -917,6 +948,7 @@ void showcredits()
     }
 }
 
+//function to draw the shop screen and handle purchases
 int shop(GameStats *Stats, bullet *b1, float *fire_rate, int *damageCost, int *fireRateCost, int *spreadCost)
 {
     float x, y;
@@ -990,16 +1022,11 @@ int shop(GameStats *Stats, bullet *b1, float *fire_rate, int *damageCost, int *f
         
     }
    
-
-
-    
-    
     //back button
     LCD.DrawRectangle(230, 20, 54, 24);
     LCD.WriteAt("Back", 233, 25);
 
     LCD.Update();
-
 
     while(1)
     {
@@ -1073,6 +1100,7 @@ int shop(GameStats *Stats, bullet *b1, float *fire_rate, int *damageCost, int *f
     }
 }
 
+//function to check if the user has pressed the shop button and return 1 if they have and 0 if they have not
 int openshop(){
     
     float x, y;
@@ -1088,13 +1116,15 @@ int openshop(){
     return 0;
 }
 
-
+//main function to run the game
 int main()
 {
+    //initializes the cannon, bullet, block, and game stats objects
     Cannon MyCannon;
     bullet b1;
     Block blk;
     GameStats Stats;
+    //opens all the images used in the game
     Backgroundimg.Open("Background.png");
     Bulletimg.Open("Bullet.png");
     Homeimg.Open("Home.png");
@@ -1107,29 +1137,31 @@ int main()
     PlayButtonsimg.Open("PlayButtons.png");
     Logoimg.Open("Logo.png");
 
+    //sets volume for all the music used in the game
     home_music.setVolume(0.2);
     game_music.setVolume(0.15);
     Dead_music.setVolume(0.5);
     Click.setVolume(1.00);
 
-
-
-    
+    //initializes variables for the game
     float fire_rate=1, n = fire_rate, x, y, spawn_timer = 0.0, spawn_rate = 2.0;
     int damageCost = 10, fireRateCost = 10;
     int home = 0, bulletcountcounter = 0, lastscore = 0;
     int levelUpFrames = 0, spreadCost = 25, gotoMenu = 0;
 
-    
+        //presents the start screen and plays the home music
         startscreen();
         home_music.play();
         
         while(1)
         {
+            //waits for user to click and checks if click was one of the buttons
             if(LCD.Touch(&x,&y))
             {
+                //start game if user clicks the play button
                 if (x>=110 && x<=210 && y>=110 && y<=135)
                 {
+                    //stops home music and plays game music
                     Click.play();
                     Sleep(200);
                     home_music.pause();
@@ -1141,17 +1173,20 @@ int main()
                     Sleep(100);
                     game_music.setVolume(0.15);
                   
-
+                    //resets the cannon, bullet, block, and game stats objects
                     startgame();
 
                     while(1)
                     {
+                        //draws the background, home button, and shop button
                         Backgroundimg.Draw(0,0);
                         Homeimg.Draw(260,5);
                         Shopimg.Draw(260,30);
 
+                        //these lines make the LEVEL UP flicker if user levels up
                         if(levelUpFrames > 0)
                         {
+                            //every other pass through the while loop
                             if (levelUpFrames%2 == 0)
                             {
                                 LCD.SetFontColor(SCARLET);
@@ -1160,33 +1195,42 @@ int main()
                             levelUpFrames--;
                         }
 
-
+                        //moves the cannon and draws it
                         MyCannon.movecannon();
 
+                        //moves the bullets and draws them
                         b1.movebullet();
 
+                        //checks if enough time has passed to shoot a bullet and if so, shoots a bullet
                         if (n >= fire_rate)
                         {
                             b1.shootbullet(MyCannon.cy, MyCannon.cx);
                             n=0;
                         }
 
+                        //checks if enough time has passed to spawn a block and if so, spawns a block
                         if (spawn_timer >= spawn_rate)
                         {
                             blk.makeblock();
                             spawn_timer = 0;
                         }
 
+                        //moves the blocks and draws them
                         blk.moveblock();
 
+                        //checks if a bullet has hit a block and the block's health and spawns coins if the block is destroyed   
                         blk.hurtblock(b1.power, b1.count, b1.bx, b1.by, &Stats.Score);
 
+                        //moves the coins and draws them
                         MyCoins.movecoin();
 
+                        //checks if a block has hit the ground or the sides of the screen and bounces it in the opposite direction
                         blk.blockbounce();
 
+                        //draws the in-game stats on the screen
                         Stats.ingamestats();
 
+                        //checks if the cannon has been hit by a block and pauses the game music, plays the dead music, and presents the game over menu
                         int die = blk.cannon_die(MyCannon.cy, MyCannon.cx, b1.count);
 
                         if (die == 1)
@@ -1201,7 +1245,7 @@ int main()
                             }
                             
                         
-
+                            //game over menue until user chooses to go back to the main menu, try again, or go to the shop
                             while(1){
                             
 
@@ -1319,6 +1363,7 @@ int main()
                             }
                           
                         }
+
                         if(gotoMenu == 1)
                             {
                                 startscreen();
@@ -1327,58 +1372,59 @@ int main()
                     }
 
                                                 
+                    //checks if the cannon is close enough to collect a coin and adds to the player's coin count
+                    MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
 
-                        MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
+                    //checks for max coins after collecing coins
+                    if(Stats.Coins > Stats.MaxCoins)
+                    {
+                        Stats.MaxCoins = Stats.Coins;
+                    }
 
-                        //checks for max coins after collecing coins
-                        if(Stats.Coins > Stats.MaxCoins)
-                        {
-                            Stats.MaxCoins = Stats.Coins;
-                        }
+                    //checks if the user has pressed the home button and goes back to the start screen
+                    home = gohomemidgame();
 
-                        home = gohomemidgame();
+                    //checks if the user has pressed the shop button and goes to the shop
+                    if(openshop())
+                    {
+                        shop(&Stats, &b1, &fire_rate, &damageCost, &fireRateCost, &spreadCost);
 
+                        startgame();
 
-                        if(openshop())
-                        {
-                                shop(&Stats, &b1, &fire_rate, &damageCost, &fireRateCost, &spreadCost);
-
-                                startgame();
-
-                                while(LCD.Touch(&x,&y));
-                        }
+                         while(LCD.Touch(&x,&y));
+                    }
                         
-                        
-
-                        if (Stats.Score-lastscore >= 25 * pow(1.5, Stats.Level - 1))
+                    //checks if the player has leveled up and increases the level, spawn rate, block strength, and bullet count
+                    if (Stats.Score-lastscore >= 25 * pow(1.5, Stats.Level - 1))
+                    {
+                        Stats.Level += 1;
+                        if(Stats.Level > Stats.Highlevel)
                         {
-                            Stats.Level += 1;
-                            if(Stats.Level > Stats.Highlevel)
-                            {
-                                Stats.Highlevel = Stats.Level;
-                            }
-                            lastscore = Stats.Score;
-                            LCD.SetFontColor(SCARLET);
-                            LCD.WriteAt("Level Up!", 120, 100);
+                            Stats.Highlevel = Stats.Level;
+                        }
+                        lastscore = Stats.Score;
+                        LCD.SetFontColor(SCARLET);
+                        LCD.WriteAt("Level Up!", 120, 100);
                             
-                            levelUpFrames = 100;
-                                                        
-                            spawn_rate *= 0.75;
+                        levelUpFrames = 100;
+                                                    
+                        spawn_rate *= 0.75;
 
-                            blk.blockstrength += 1;
+                        blk.blockstrength += 1;
                         
-                            bulletcountcounter += 1;
+                        bulletcountcounter += 1;
 
-                            if (bulletcountcounter == 5)
-                            {
-                                b1.bulletfirecount += 1;
-                            }
+                        if (bulletcountcounter == 5)
+                        {
+                            b1.bulletfirecount += 1;
                         }
+                    }
 
-                        
+                        //increments the timers for shooting bullets and spawning blocks
                         n += .1;
                         spawn_timer +=  .02;
 
+                        //if home is pressed then pause the game music, play the click sound, and go back to the start screen
                         if (home == 1)
                         {
                             Click.play();
@@ -1395,6 +1441,7 @@ int main()
                     }
                 }
                 
+                //if user clicks the stats button, show the stats screen
                 else if (x>=110 && x<=210 && y>=140 && y<=165)
                 {
                     Click.play();
@@ -1404,6 +1451,7 @@ int main()
                     startscreen();
                 }
 
+                //if user clicks the instructions button, show the instructions screen
                 else if (x>=110 && x<=210 && y>=170 && y<=195)
                 {
                     Click.play();
@@ -1413,6 +1461,7 @@ int main()
                     startscreen();
                 }
 
+                //if user clicks the credits button, show the credits screen
                 else if (x>=110 && x<=210 && y>=200 && y<=225)
                 {
                     Click.play();
@@ -1422,6 +1471,7 @@ int main()
                     startscreen();
                 }
 
+                //if user clicks quit it quits game
                 else if (x >= 10 && x <= 72 && y >= 210 && y <= 230) //quit button
                 {
                     Click.play();
@@ -1441,22 +1491,3 @@ int main()
     }
     return 0;
 }
-/* Refrences:
-
-Canva used to create the user manual and edit some graphics. https://www.canva.com
-
-"Michigan Wolverines Logo". https://en.wikipedia.org/wiki/File:Michigan_Wolverines_logo.svg
-
-3xBlast. Action! background music. OpenGameArt. https://opengameart.org/users/3xblast
-
-Jonathan Shaw. The Fallen (RPG Orchestral Essentials). OpenGameArt.  https://opengameart.org/users/3xblast
-
-Eric Matyas. The Arcade Detective. Background music. https://opengameart.org/users/eric-matyas
-
-FEH SDP Simulator Documentation. Ohio State University. https://u.osu.edu/sdpsimulator/
-
-Movavi Video Editor to make the consumer elevator pitch. https://www.movavi.com/video-editor-plus/
-
-Microsoft Visual Studio Code. https://code.visualstudio.com/
-
-Some graphics were generated by Google Gemini*/
