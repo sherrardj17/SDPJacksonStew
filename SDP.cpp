@@ -183,7 +183,7 @@ bullet::bullet()
 
 void bullet::shootbullet(float Cannon_y, float Cannon_x)
 {
-        if (bulletnum >= 9995)
+        if (bulletnum >= 9997)
         {
             return;
         }
@@ -336,7 +336,7 @@ void Coin::movecoin()
 
 void Coin::collect(float cannonx, float cannony, int *coins)
 {
-    for (int i = 0; i<count; i++)
+    for (int i = 0; i<count; i++) //checks if the cannon is close enough to collect the coin for every coin
     {
         if (active[i])
         {
@@ -344,6 +344,7 @@ void Coin::collect(float cannonx, float cannony, int *coins)
             {
                 active[i] = 0;
                 (*coins) ++;
+
             }
         }
     }
@@ -477,7 +478,7 @@ void Block::moveblock()
             blkx[idx] += blkspeedx[idx];
             blky[idx] += blkspeedy[idx];
 
-            if (blksize[idx] == 0)
+            if (blksize[idx] == 0)//small block
             {
                 SmallBlock.Draw(blkx[idx], blky[idx]);
                 LCD.SetFontColor(BLACK);
@@ -511,90 +512,104 @@ void Block::hurtblock(int power, int bulletcount, float bx[], float by[], int *S
         {
             for (int j=0; j<bulletcount; j++)
             {
-                if (blksize[idx] == 0)
+                if (blksize[idx] == 0)//small block
                 {
                     if (bx[j]>=blkx[idx] && bx[j]<=blkx[idx]+30 && by[j]>=blky[idx] && by[j]<=blky[idx]+30)
                     {
                         blkhealth[idx] -= power;
 
-                        if(blkhealth[idx] > -999 && blkhealth[idx] <= 0)//doesn't spawn multiple coins if health is already 0 or less
-                            {
-                                MyCoins.makecoin(blkx[idx], blky[idx]);
-                                blkhealth[idx] = 0;
-                                break;
-                            }
-                            
                         by[j] = -50;
                         (*Score) += 1;
+
+                        if(blkhealth[idx] <= 0)
+                            {
+                                blkhealth[idx] = -999;
+                                MyCoins.makecoin(blkx[idx], blky[idx]);
+                                break;
+                            }
                     }
                 }
                 
-                if (blksize[idx] == 1)
+                if (blksize[idx] == 1)//med block
                 {
                     if (bx[j]>=blkx[idx] && bx[j]<=blkx[idx]+50 && by[j]>=blky[idx] && by[j]<=blky[idx]+50)
                     {
                         blkhealth[idx] -= power;
-                        if(blkhealth[idx] > -999 && blkhealth[idx] <= 0)//doesn't spawn multiple coins if health is already 0 or less
-                            {
-                                MyCoins.makecoin(blkx[idx], blky[idx]);
-                                blkhealth[idx] = 0;
-                                
-                            }
 
                         by[j] = -50;
                         (*Score) += 1;
+
                         if (blkhealth[idx] <= 0)
                         {
+                            MyCoins.makecoin(blkx[idx], blky[idx]);
+
                             blknumber += 2;
                             blksize[blknumber] = 0;
                             blksize[blknumber-1] = 0;
+
                             blkhealth[blknumber] = 2 * blockstrength;
                             blkhealth[blknumber-1] = 2 * blockstrength;
+
                             blky[blknumber] = blky[idx];
                             blky[blknumber-1] = blky[idx];
+
                             blkx[blknumber] = blkx[idx];
                             blkx[blknumber-1] = blkx[idx]+30;
+
                             blkspeedx[blknumber] = -xspeed;
                             blkspeedx[blknumber-1] = xspeed;
+
                             blkspeedy[blknumber] = 0;
                             blkspeedy[blknumber-1] = 0;
+
                             count += 2;
+
+                            blkhealth[idx] = -999; //mark original block as dead
+
+                            break; //breaks out of the for loop to avoid multiple splits from one bullet
                         }
                     }
                 }
                 
-                if (blksize[idx] == 2)
+                if (blksize[idx] == 2)//large block
                 {
                     if (bx[j]>=blkx[idx] && bx[j]<=blkx[idx]+75 && by[j]>=blky[idx] && by[j]<=blky[idx]+75)
                     {
-                        blkhealth[idx] -= power;
 
-                        if(blkhealth[idx] > -999 && blkhealth[idx] <= 0)
-                            {
-                                MyCoins.makecoin(blkx[idx], blky[idx]);
-                                blkhealth[idx] = 0;
-                                
-                            }
+                        blkhealth[idx] -= power;
 
                         by[j] = -50;
                         (*Score) += 1;
+                                
 
-                        if (blkhealth[idx] <= 0)
-                        {
-                            blknumber += 2;
-                            blksize[blknumber] = 1;
-                            blksize[blknumber-1] = 1;
-                            blkhealth[blknumber] = 4 * blockstrength;
-                            blkhealth[blknumber-1] = 4 * blockstrength;
-                            blky[blknumber] = blky[idx];
-                            blky[blknumber-1] = blky[idx];
-                            blkx[blknumber] = blkx[idx];
-                            blkx[blknumber-1] = blkx[idx]+30;
-                            blkspeedx[blknumber] = -xspeed;
-                            blkspeedx[blknumber-1] = xspeed;
-                            blkspeedy[blknumber] = 0;
-                            blkspeedy[blknumber-1] = 0;
-                            count += 2;
+                        if(blkhealth[idx] <= 0)
+                            {
+                                
+                                MyCoins.makecoin(blkx[idx], blky[idx]);
+
+                                blknumber += 2;
+                                blksize[blknumber] = 1;
+                                blksize[blknumber-1] = 1;
+
+                                blkhealth[blknumber] = 4 * blockstrength;
+                                blkhealth[blknumber-1] = 4 * blockstrength;
+                                
+                                blky[blknumber] = blky[idx];
+                                blky[blknumber-1] = blky[idx];
+                                blkx[blknumber] = blkx[idx];
+                                blkx[blknumber-1] = blkx[idx]+30;
+
+                                blkspeedx[blknumber] = -xspeed;
+                                blkspeedx[blknumber-1] = xspeed;
+
+                                blkspeedy[blknumber] = 0;
+                                blkspeedy[blknumber-1] = 0;
+
+                                count += 2;
+
+                                blkhealth[idx] = -999; //set to a very low number to avoid multiple coins spawning
+
+                                break;//breaks out of the for loop to avoid multiple splits from one bullet
                         }
                     }
                 }              
@@ -1184,11 +1199,7 @@ int main()
                             {
                                 Stats.HighScore = Stats.Score;
                             }
-                            //checks for max coins
-                            if (Stats.Coins > Stats.MaxCoins)
-                            {      
-                                Stats.MaxCoins = Stats.Coins;
-                            }
+                            
                         
 
                             while(1){
@@ -1215,7 +1226,7 @@ int main()
                                 Dead_music.pause();
                                 home_music.pause();
                                 game_music.restart();
-                                home_music.play();
+                                game_music.play();
                                 
 
                                  //saves data before resuming
@@ -1251,10 +1262,11 @@ int main()
 
                                 Click.play();
                                 Sleep(200);
-                                
-                                game_music.restart();
-                                home_music.play();
+                                home_music.pause();
                                 Dead_music.pause();
+                                game_music.restart();
+                                game_music.play();
+
 
                                 MyCannon = Cannon();
                                 b1 = bullet();
@@ -1317,6 +1329,12 @@ int main()
                                                 
 
                         MyCoins.collect(MyCannon.cx, MyCannon.cy, &Stats.Coins);
+
+                        //checks for max coins after collecing coins
+                        if(Stats.Coins > Stats.MaxCoins)
+                        {
+                            Stats.MaxCoins = Stats.Coins;
+                        }
 
                         home = gohomemidgame();
 
