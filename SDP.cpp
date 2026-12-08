@@ -741,7 +741,7 @@ GameStats::GameStats()
 {
     Level = 1;
     Score = 0;
-    Coins = 100;
+    Coins = 0;
     HighScore = 0;
     MaxCoins = 0;
     Highlevel = 1;
@@ -1491,3 +1491,15 @@ int main()
     }
     return 0;
 }
+/* Refrences:
+3xBlast. Action! background music. OpenGameArt. https://opengameart.org/users/3xblast
+Canva used to create the user manual, flyer, and edit some graphics. https://www.canva.com
+FEH SDP Simulator Documentation. Ohio State University. https://u.osu.edu/sdpsimulator/
+Google Gemini used to generate some graphics. https://gemini.google.com
+Matyas, Eric. The Arcade Detective. Background music. https://opengameart.org/users/eric-matyas
+"Michigan Wolverines Logo". https://en.wikipedia.org/wiki/File:Michigan_Wolverines_logo.svg
+Microsoft Visual Studio Code. https://code.visualstudio.com/
+Movavi Video Editor to make the consumer elevator pitch. https://www.movavi.com/video-editor-plus/
+"New Switch Joy-Con replacements will give you that extra wide
+grip." https://www.polygon.com/2019/6/13/18677610/nintendo-switch-joyconreplacements-hori-grip-controller/
+Shaw, Jonathan. The Fallen (RPG Orchestral Essentials). OpenGameArt https://opengameart.org/users/InspectorJ */
